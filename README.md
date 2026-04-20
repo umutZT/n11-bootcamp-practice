@@ -1,38 +1,44 @@
+Bu proje, Java'da Nesne Yönelimli Programlama (OOP) prensipleri ve **Reflection (Yansıma)** kütüphanesi kullanılarak geliştirilmiş dinamik bir ödeme yönetim sistemidir. 
 
-# Payment System Integration
+Projenin temel amacı, **SOLID** prensiplerinden biri olan **Open/Closed Principle (Açık/Kapalı Prensibi)**'ni Reflection kullanarak en üst seviyede uygulamaktır.
 
-A simple Java application demonstrating an extensible payment processing system. This project was developed to show how to integrate new payment methods into an existing system without breaking the current code structure, strictly adhering to **SOLID** software design principles.
+## 🚀 Öne Çıkan Özellikler
 
-## 🚀 Project Overview
+* **Dinamik Sınıf Yükleme:** Yeni bir ödeme yöntemi eklendiğinde (örn: `CryptoPay`), ana kodda (`Main.java`) hiçbir değişiklik yapmaya gerek kalmadan sistem bu yöntemi otomatik olarak tanır.
+* **Otomatik Yöntem Keşfi:** `PaymentService`, çalışma zamanında (runtime) projenin içindeki `.class` dosyalarını tarayarak `PaymentMethod` arayüzünü uygulayan sınıfları otomatik olarak bulur ve menüye ekler.
+* **Sonsuz İşlem Döngüsü:** Sistem, kullanıcı hatalı bir giriş yapana kadar sürekli çalışacak şekilde tasarlanmıştır.
+* **Reflection ile Nesne Üretimi:** Kullanıcıdan alınan metin verisi (`String`), Reflection kullanılarak gerçek bir nesneye (Object) dönüştürülür.
 
-The core objective of this project is to simulate a payment screen where users can choose from multiple payment options. The system starts with a default payment method (Credit Card) and demonstrates how seamlessly new methods (PayPal, Apple Pay) can be integrated.
+## 🛠️ Kullanılan Teknolojiler ve Prensipler
 
-## 📐 Design Decisions & Approach
+* **Dil:** Java
+* **Mimariler:**
+    * **Interface (Arayüz):** Tüm ödeme yöntemleri için ortak bir kontrat sağlar.
+    * **Strategy Pattern:** Farklı ödeme algoritmalarının çalışma zamanında seçilmesini sağlar.
+    * **Reflection API:** Sınıfları çalışma zamanında analiz etmek ve örneklemek için kullanılır.
+* **Prensip:** Open/Closed Principle (Kod gelişime açık, değişime kapalıdır).
 
-To meet the requirements, the project utilizes the **Strategy Design Pattern**. Instead of using tightly coupled code or complex `if/else` (or `switch`) statements to determine the payment flow, the system abstracts the payment logic into a common interface.
+## 📂 Proje Yapısı
 
-### SOLID Principles Applied
+* `PaymentMethod.java`: Tüm ödeme yöntemlerinin uyması gereken arayüz.
+* `PaymentService.java`: Ödeme yöntemlerini tarayan ve ödeme işlemini başlatan orkestra şefi.
+* `Paypal.java`, `ApplePay.java`, `CreditCard.java`: `PaymentMethod` arayüzünü uygulayan somut sınıflar.
+* `Main.java`: Kullanıcı etkileşimini ve döngüyü yöneten ana sınıf.
 
-* **Single Responsibility Principle (SRP)**
-  Each class has one specific job. `PaymentService` handles the payment orchestration and listing logic, while each payment class (`CreditCard`, `Paypal`, `ApplePay`) only represents its own specific payment data and rules. *(Assuming user input/interaction is handled separately in a `Main` class).*
+## ⚙️ Nasıl Çalışır?
 
-* **Open/Closed Principle (OCP)**
-  The system is open for extension but closed for modification. Adding a new payment method (like PayPal or Apple Pay) only requires creating a new class that implements the `PaymentMethod` interface — no existing code inside `PaymentService` needs to change.
+1.  Program başladığında `PaymentService`, projenin çıktı klasörünü tarar.
+2.  `PaymentMethod` arayüzünü implement eden sınıfları bulur ve isimlerini listeler.
+3.  Kullanıcıdan bir yöntem adı ve harcama tutarı ister.
+4.  Girilen isimden Reflection ile ilgili sınıf bulunur ve `pay()` metodu tetiklenir.
+5.  Kullanıcı sistemde olmayan bir isim girene kadar döngü devam eder.
 
-* **Liskov Substitution Principle (LSP)**
-  All payment classes implement the `PaymentMethod` interface, meaning they can be used interchangeably wherever a `PaymentMethod` is expected. The `PaymentService` can process any valid payment object without knowing its concrete type, and the program will continue to behave correctly.
+## 🆕 Yeni Ödeme Yöntemi Ekleme
 
-* **Interface Segregation Principle (ISP)**
-  The `PaymentMethod` interface is kept lean and highly focused, containing only the strictly necessary methods (`getCardName` and `getPayment`). Implementing classes are not forced to depend on or implement methods they do not use.
+Sisteme yeni bir yöntem eklemek için sadece yeni bir sınıf oluşturmanız yeterlidir:
 
-* **Dependency Inversion Principle (DIP)**
-  High-level modules should not depend on low-level modules; both should depend on abstractions. `PaymentService` depends on the `PaymentMethod` abstraction (the interface), not on concrete implementations (like `CreditCard`). This decouples the service from the payment details, making the system highly flexible, modular, and easier to test.
-
-## 📂 Project Structure
-
-* `PaymentMethod.java` - The common interface implemented by all payment strategies.
-* `CreditCard.java` - The existing/default payment method.
-* `Paypal.java` - A newly integrated payment method.
-* `ApplePay.java` - A newly integrated payment method.
-* `PaymentService.java` - The service class that executes the payment flow and displays options using dependency injection via method parameters.
-
+```java
+public class GooglePay implements PaymentMethod {
+    @Override
+    public String getMethodName() { return "Google Pay"; }
+}
